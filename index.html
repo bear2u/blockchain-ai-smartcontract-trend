@@ -29,6 +29,11 @@ dialog{padding:0;color:var(--fg);background:var(--bg);width:min(560px,92vw);bord
 @media(max-width:500px){.bar{gap:0}.download span{display:none}.download{padding:8px}.actions{gap:9px}.intro p{max-width:96%}.narrow{display:block}.row .label{max-width:100%}#quick{gap:5px}#quick button{font-size:11.5px;padding-inline:7px}.t2 .desc{margin:0}.tabs button{font-size:12px}.filters select{max-width:148px}}
 @media(max-width:360px){.tabs button{font-size:11px}#quick{flex-wrap:wrap}.wrap{width:92%}.intro p{font-size:13px}#q{font-size:14px}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.art{animation:appear .6s ease-out}@keyframes appear{from{opacity:0;transform:translateY(-46%)}}}
+
+h1{word-spacing:.05em;letter-spacing:-.055em}.context span{max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trailing{color:var(--accent);gap:4px;font-size:12px;font-weight:600;width:50px}.jumplabel{flex-shrink:0}
+@media(max-width:1100px){.trailing{width:38px}.jumplabel{display:none}}
+@media(max-width:870px){.trailing{height:40px;top:7px!important}.row a.trailing{width:53px;right:8px;background:var(--tint);height:29px;top:15px!important;border-radius:6px}.jumplabel{display:block}.trailing svg{width:13px;height:13px}.row,.t1 .row,.t2 .row{padding-right:69px}.row .desc{width:calc(100% + 53px);margin-right:-53px}.t2 .desc{margin-right:0;width:auto}.t3 .row .desc{width:100%;margin-right:0}.t2 .row .label{width:100%}}
+@media(max-width:500px){.row,.t1 .row,.t2 .row{padding-right:68px}.t2 .desc{margin:0}.t3 .row{padding-right:37px}.context span{max-width:135px}.row .desc{flex-shrink:0}.row .label{font-size:13.5px}}
 </style>
 <script>try{if(localStorage.chainIndexTheme==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
 </head>
@@ -293,14 +298,16 @@ const fields=[
 ['로봇과 AI',[7,33,72],[9],[6],[1,2,9]]];
 const status={Final:'확정',Review:'검토',Draft:'초안',Withdrawn:'철회'},heads=[['규격 번호','주요 기능','분야','설명','상태','원문'],['프로젝트','계약 및 구성 요소','분야','역할','근거 유형','원문'],['프로젝트','계약 및 프로그램','네트워크','주소 / 프로그램 ID','역할','원문'],['단계','기능','모듈 가칭','온체인 기록과 조건','외부 시스템 역할','상세']];
 const priority=[11,5,15,18,21,59,1,2,3,4,44],norm=v=>String(v).normalize('NFKC').toLowerCase().replace(/[\s\-_/·.]/g,'');
-const records=D.map((rows,t)=>rows.map((r,i)=>{const tags=fields.filter(f=>f[t+1].includes(i+1)).map(f=>f[0]);return {r,i,t,tags,key:t===0?r[0]:['','project','address','design'][t]+'-'+(i+1),txt:norm([...r.slice(0,t===3?7:-1),...tags,t===0?status[r[3]]:'',t===3?'심버스 SymVerse SymFront':''].join('|'))}}));
+const records=D.map((rows,t)=>rows.map((r,i)=>{const tags=fields.filter(f=>f[t+1].includes(i+1)).map(f=>f[0]);return {r,i,t,tags,key:t===0?r[0]:['','project','address','design'][t]+'-'+(i+1),txt:norm([...(t===0?[r[0].replace(/^ERC-/,''),r[0]==='ERC-8373'?'PQC 양자저항 ML-DSA':'']:[]),...(t===3&&i===7?['PQC 양자저항 ML-DSA']:[]),...r.slice(0,t===3?7:-1),...tags,t===0?status[r[3]]:'',t===3?'심버스 SymVerse SymFront '+r[6].replace(/\b(\d{4})\b/g,'ERC-$1'):''].join('|'))}}));
 const ids=['standards','projects','addresses','designs'],flat=records.flat(),$q=$('q'),dialog=$('detail');
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-function source(a,full=false){return '<a href="'+esc(a.r.at(-1))+'" class="'+(full?'primary':'trailing')+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(a.r[0]+' '+a.r[1])+' 원문 열기" title="원문 새 탭에서 열기">'+(full?'원문 열기 ':'')+icon('link',16)+'</a>'}
+function source(a,full=false){return '<a href="'+esc(a.r.at(-1))+'" class="'+(full?'primary':'trailing')+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(a.r[0]+' '+a.r[1])+' 원문 열기" title="원문 새 탭에서 열기">'+(full?'원문 열기 ':'<span class="jumplabel">원문</span>')+icon('link',15)+'</a>'}
 let tab=0,field='',filter='',order='',pg=1,size=10,selected=null;
 function values(t){return [...new Set(D[t].map(r=>r[[3,3,2,0][t]]))]}
 function matches(a){let raw=$q.value.trim(),q=norm(raw);if(field&&!a.tags.includes(field))return false;
  if(!q)return true;if(a.txt.includes(q))return true;
+ if(q==='pqc'||q==='양자저항'||q==='양자내성')return a.txt.includes('양자내성')||a.txt.includes('pqc');
+ 
  if(q==='권한위임'&&a.tags.includes('권한 위임'))return true;
  return raw.split(/\s+/).every(w=>a.txt.includes(norm(w)))}
 function sel(id,title,v,list){return '<div class="select '+(v?'active':'')+'"><select aria-label="'+title+'" id="'+id+'"><option value="">'+title+'</option>'+list.map(x=>'<option '+(v===x?'selected ':'')+'value="'+esc(x)+'">'+esc(status[x]?status[x]+' ('+x+')':x)+'</option>').join('')+'</select>'+icon('chev',15)+'</div>'}
@@ -309,7 +316,7 @@ function row(a){let {r,t,key}=a;
 let btn=(label,cls='')=>'<button data-detail="'+key+'" class="'+cls+'">'+esc(label)+'</button>',cat=x=>'<span class="badge">'+esc(x)+'</span>',lab=x=>'<span class="label">'+esc(x)+'</span>',desc=(x,l='')=>'<span class="desc" data-title="'+l+'">'+esc(x)+'</span>';
 let inner=t===0?btn(r[0],'num')+lab(r[1])+cat(r[2])+desc(r[5])+badge(r[3]):t===1?btn(r[0])+lab(r[2])+cat(r[1])+desc(r[4])+badge(r[3]):t===2?btn(r[0])+lab(r[1])+cat(r[2])+'<button class="addr" data-copy="'+r[3]+'" title="전체 주소 복사" aria-label="'+r[1]+' 주소 복사">'+r[3].slice(0,8)+'…'+r[3].slice(-6)+icon('copy',15)+'</button>'+desc(r[4]):badge(r[0])+btn(r[1])+lab(r[2])+desc(r[3],'온체인')+desc(r[4],'외부');
 return '<div class="row" data-row="'+key+'">'+inner+(t===3?'<span class="trailing">'+icon('next')+'</span>':source(a))+'</div>'}
-function sync(){const u=new URL(location.href);u.search='';for(let [k,v] of Object.entries({tab:ids[tab],q:$q.value,field,filter,order,page:pg>1?pg:'',item:selected?.key}))if(v)u.searchParams.set(k,v);if(['#fields','#flow'].includes(u.hash))u.hash='';try{history.replaceState(null,'',u)}catch{}}
+function sync(){const u=new URL(location.href);u.search='';for(let [k,v] of Object.entries({tab:ids[tab],q:$q.value,field,filter,order,page:pg>1?pg:'',item:selected?.key}))if(v)u.searchParams.set(k,v);if(['#fields','#flow'].includes(u.hash)&&!selected)u.hash='';try{history.replaceState(null,'',u)}catch{}}
 function draw(auto=false){
 const by=records.map(set=>set.filter(matches)),counts=by.map(arr=>arr.length);
 if(auto&&!counts[tab]&&counts.some(Boolean)){tab=counts.findIndex(Boolean);filter='';order=''}
@@ -318,8 +325,10 @@ if(order)list.sort((a,b)=>a.r[0].localeCompare(b.r[0],'ko',{numeric:true})*(orde
 else if(tab===0){const rank=a=>priority.indexOf(a.i+1)<0?100:priority.indexOf(a.i+1);list.sort((a,b)=>rank(a)-rank(b))}
 const n=list.length,last=Math.max(1,Math.ceil(n/size));pg=Math.min(last,Math.max(1,pg));$('clear').hidden=!$q.value;
 $('tabs').innerHTML=names.map((v,i)=>'<button aria-pressed="'+(tab===i)+'" data-tab="'+i+'">'+icon(icons[i],19)+v+'<b>'+counts[i]+'</b></button>').join('');
+const exact=norm($q.value).replace(/^(erc|eip)/,'');
+if(tab===0&&/^\d{4}$/.test(exact)&&!order)list.sort((a,b)=>Number(b.r[0].endsWith(exact))-Number(a.r[0].endsWith(exact)));
 let typ=['전체 상태','근거 유형','네트워크','개발 단계'][tab];
-$('filters').innerHTML='<div class="filters">'+sel('field','전체 분야',field,fields.map(f=>f[0]))+sel('filter',typ,filter,values(tab))+(filter||field||$q.value||order?'<button class="reset" data-reset>'+icon('reset',15)+' 초기화</button>':'')+'</div><div class="sort"><span role="status">총 <strong>'+n+'</strong>건</span>'+sel('order',tab===0?'주요 규격순':'기본 순서',order,['오름차순','내림차순'])+'</div>';
+$('filters').innerHTML='<div class="filters">'+sel('field','전체 분야',field,fields.map(f=>f[0]))+sel('filter',typ,filter,values(tab))+($q.value?'<button class="context" data-unquery aria-label="검색어 필터 해제"><span>'+esc($q.value)+'</span>'+icon('cross',14)+'</button>':'')+(filter||field||$q.value||order?'<button class="reset" data-reset>'+icon('reset',15)+' 초기화</button>':'')+'</div><div class="sort"><span role="status">총 <strong>'+n+'</strong>건</span>'+sel('order',tab===0?'주요 규격순':'기본 순서',order,['오름차순','내림차순'])+'</div>';
 $('note').textContent=[ '', '프로젝트별 계약과 구성 요소를 수록했습니다. 근거 유형으로 체인 기능, 공개 코드, 통신 규격을 구분할 수 있습니다.', '프로젝트가 공개한 메인넷 주소입니다. 현재 운영 상태와 바이트코드는 별도 검증하지 않았습니다. 사용 전 원문에서 최신 배포본을 확인하세요.', '심버스에 적용할 수 있는 설계 제안입니다. 모듈명과 개발 단계는 가칭이며 실제 배포 내역과 구분됩니다.'][tab];
 let empty='<div class="empty"><h3>조건에 맞는 항목이 없습니다.</h3><p>다른 자료 유형을 선택하거나 검색 조건을 바꿔 보세요.</p><button class="control" data-reset>검색 초기화</button></div>';
 $('result').className='t'+tab;$('result').innerHTML=n?'<div class="labels">'+heads[tab].map(s=>'<span>'+s+'</span>').join('')+'</div>'+list.slice((pg-1)*size,pg*size).map(row).join(''):empty;
@@ -357,6 +366,7 @@ const steps=[1,2,3,4,5,6],stepLabels=['신원 확인','권한 확인','도구 �
 function step(num){$('steps').innerHTML=steps.map((s,i)=>'<button data-step="'+s+'" aria-pressed="'+(s===num)+'" class="'+(s===num?'active':'')+'"><b>0'+s+'</b>'+stepLabels[i]+'</button>').join('');const a=records[3][num-1],r=a.r;$('stepinfo').innerHTML='<div><b>계약 설계안</b><button data-detail="'+a.key+'">'+r[2]+' '+icon('next',15)+'</button></div><div><b>스마트 계약</b>'+r[3]+'</div><div><b>서비스 서버</b>'+r[4]+'</div>'}
 step(1);
 document.addEventListener('click',e=>{
+if(e.target.closest('.brand'))reset();
 if(e.target.closest('a'))return;let el=e.target.closest('button,[data-row]');if(!el)return;let d=el.dataset;
 if(d.copy)return copy(d.copy);if('share'in d)return copy(location.href);if('close'in d)return dialog.close();
 if(d.detail||d.row)return detail(flat.find(a=>a.key===(d.detail||d.row)));
@@ -364,7 +374,7 @@ if(d.step)return step(+d.step);
 if(d.field){if(dialog.open)dialog.close();$q.value=filter=order='';field=d.field;pg=1;tab=0;draw(true);go();return}
 if(d.tab){let inside=dialog.open;if(inside)dialog.close();tab=+d.tab;pg=1;order=filter='';if(inside)reset();else draw();go();return}
 if(d.page){pg=+d.page;draw();go();return}
-if('reset'in d)reset();
+if('unquery'in d){$q.value='';pg=1;draw(true);return}if('reset'in d)reset();
 });
 function active(){let current=window.scrollY+150>= $('flow').offsetTop||window.scrollY+innerHeight>=document.documentElement.scrollHeight-4?'flow':$('fields').getBoundingClientRect().top<160?'fields':'browse';document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+current))}
 window.addEventListener('scroll',active,{passive:true});active();
